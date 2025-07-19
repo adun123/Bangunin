@@ -33,11 +33,16 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'phone' => 'nullable|string|max:20',
+            'role' => 'required|in:customer,provider',  
         ]);
 
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
+            'phone' => $request->phone,
+            'role' => $request->role,
+            'status' => 'active',
             'password' => Hash::make($request->password),
         ]);
 
@@ -45,6 +50,12 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect(route('dashboard', absolute: false));
+         if ($user->role === 'admin') {
+            return redirect()->route('admin.dashboard');
+            } elseif ($user->role === 'provider') {
+                return redirect()->route('penyedia-jasa.home');
+            } else {
+                return redirect()->route('customer.home');
+        }
     }
 }

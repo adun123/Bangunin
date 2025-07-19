@@ -22,13 +22,26 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
-    public function store(LoginRequest $request): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
-        $request->authenticate();
+        // If you need to validate login, use LoginRequest::validate() before this
+        // Or manually validate credentials here
+
+        Auth::attempt($request->only('email', 'password'));
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        
+        $user = Auth::user();
+
+         // Redirect sesuai role
+        if ($user->role === 'admin') {
+            return redirect()->route('admin.dashboard');
+        } elseif ($user->role === 'provider') {
+            return redirect()->route('penyedia-jasa.home');
+        } else {
+            return redirect()->route('customer.home');
+        }
     }
 
     /**
