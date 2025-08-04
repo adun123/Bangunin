@@ -22,27 +22,39 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
-    public function store(Request $request): RedirectResponse
-    {
-        // If you need to validate login, use LoginRequest::validate() before this
-        // Or manually validate credentials here
+   public function store(Request $request): RedirectResponse
+{
+    // Validasi input
+    $request->validate([
+        'email' => 'required|email',
+        'password' => 'required',
+    ]);
 
-        Auth::attempt($request->only('email', 'password'));
-
-        $request->session()->regenerate();
-
-        
-        $user = Auth::user();
-
-         // Redirect sesuai role
-        if ($user->role === 'admin') {
-            return redirect()->route('admin.dashboard');
-        } elseif ($user->role === 'provider') {
-            return redirect()->route('penyedia-jasa.home');
-        } else {
-            return redirect()->route('customer.home');
-        }
+    // Coba login
+    if (!Auth::attempt($request->only('email', 'password'))) {
+        return back()->withErrors([
+            'email' => 'Email atau password salah.',
+        ])->withInput();
     }
+
+    // Jika login sukses, regenerate session
+    $request->session()->regenerate();
+
+    $user = Auth::user();
+
+    // Simpan waktu login terakhir
+    $user->update(['last_login' => now()]);
+
+    // Redirect sesuai role
+    if ($user->role === 'admin') {
+        return redirect()->route('admin.dashboard');
+    } elseif ($user->role === 'provider') {
+        return redirect()->route('penyedia.home');
+    } else {
+        return redirect()->route('customer.home');
+    }
+}
+
 
     /**
      * Destroy an authenticated session.

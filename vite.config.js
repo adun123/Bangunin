@@ -8,4 +8,8 @@ export default defineConfig({
             refresh: true,
         }),
     ],
+     server: {
+        host: '0.0.0.0',     // ← biar bisa diakses dari luar
+        port: 5173,          // default Vite port
+    },
 });

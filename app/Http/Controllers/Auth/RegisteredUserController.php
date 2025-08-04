@@ -53,7 +53,7 @@ class RegisteredUserController extends Controller
          if ($user->role === 'admin') {
             return redirect()->route('admin.dashboard');
             } elseif ($user->role === 'provider') {
-                return redirect()->route('penyedia-jasa.home');
+                return redirect()->route('penyedia.home');
             } else {
                 return redirect()->route('customer.home');
         }
